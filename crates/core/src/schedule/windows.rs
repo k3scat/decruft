@@ -380,13 +380,19 @@ impl Instance {
     }
 }
 
-/// The auto-reset event `name`, and whether it existed. One made by a process of a lower
-/// integrity level is refused, so that such a process cannot hold the name or signal through it.
+/// The medium integrity level, which objects without a mandatory label count as.
+const MEDIUM: u32 = 0x2000;
+
+/// The auto-reset event `name`, and whether it existed. One made by a process below medium
+/// integrity, or below this process when it runs below medium, is refused, so that such a
+/// process cannot hold the name or signal through it.
 fn event(name: &str) -> io::Result<(Owned<HANDLE>, bool)> {
     unsafe {
         let event = Owned::new(CreateEventW(None, false, false, &HSTRING::from(name))?);
         let existed = GetLastError() == ERROR_ALREADY_EXISTS;
-        if existed && object_integrity(*event)? < process_integrity()? {
+        // Objects made at high integrity carry no label and read as medium, and no process can
+        // label an object above its own level, so medium is the most that can be required.
+        if existed && object_integrity(*event)? < process_integrity()?.min(MEDIUM) {
             return Err(io::Error::new(
                 io::ErrorKind::PermissionDenied,
                 format!("{name} was made by a process of a lower integrity level"),
@@ -400,7 +406,6 @@ fn event(name: &str) -> io::Result<(Owned<HANDLE>, bool)> {
 /// one counts as medium.
 fn object_integrity(object: HANDLE) -> io::Result<u32> {
     const MANDATORY_LABEL_ACE: u8 = 0x11;
-    const MEDIUM: u32 = 0x2000;
     let mut sacl = std::ptr::null_mut::<ACL>();
     let mut descriptor = PSECURITY_DESCRIPTOR::default();
     unsafe {
@@ -468,8 +473,8 @@ mod tests {
     use windows::core::BSTR;
 
     use super::{
-        Scheduler, delete, event, languages, local_date, object_integrity, process_integrity, read,
-        toast,
+        MEDIUM, Scheduler, delete, event, languages, local_date, object_integrity,
+        process_integrity, read, toast,
     };
     use crate::schedule::{Definition, Frequency};
     use crate::security;
@@ -554,7 +559,7 @@ mod tests {
         assert!(existed);
         assert_eq!(
             object_integrity(*first).unwrap(),
-            process_integrity().unwrap()
+            process_integrity().unwrap().min(MEDIUM)
         );
 
         // What a low integrity process would make: the same name, labelled low.

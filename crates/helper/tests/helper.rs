@@ -16,11 +16,13 @@ use decruft_helper::client;
 use decruft_helper::protocol::{self, Operation, PIPE_ACCESS, Response};
 use windows::Win32::Foundation::{ERROR_ACCESS_DENIED, GENERIC_WRITE, HANDLE, HLOCAL};
 use windows::Win32::Security::Authorization::{
-    ConvertSecurityDescriptorToStringSecurityDescriptorW, GetSecurityInfo, SDDL_REVISION_1,
+    ConvertSecurityDescriptorToStringSecurityDescriptorW,
+    ConvertStringSecurityDescriptorToSecurityDescriptorW, GetSecurityInfo, SDDL_REVISION_1,
     SE_KERNEL_OBJECT,
 };
 use windows::Win32::Security::{
-    DACL_SECURITY_INFORMATION, OWNER_SECURITY_INFORMATION, PSECURITY_DESCRIPTOR,
+    DACL_SECURITY_INFORMATION, OBJECT_SECURITY_INFORMATION, OWNER_SECURITY_INFORMATION,
+    PSECURITY_DESCRIPTOR,
 };
 use windows::Win32::Storage::FileSystem::{
     FILE_FLAG_FIRST_PIPE_INSTANCE, FILE_FLAGS_AND_ATTRIBUTES, PIPE_ACCESS_DUPLEX,
@@ -323,16 +325,33 @@ fn exits_when_nobody_connects() {
     assert!(started.elapsed() >= Duration::from_millis(500));
 }
 
+fn to_sddl(descriptor: PSECURITY_DESCRIPTOR, parts: OBJECT_SECURITY_INFORMATION) -> String {
+    unsafe {
+        let mut sddl = PWSTR::null();
+        ConvertSecurityDescriptorToStringSecurityDescriptorW(
+            descriptor,
+            SDDL_REVISION_1,
+            parts,
+            &mut sddl,
+            None,
+        )
+        .unwrap();
+        let _free = Owned::new(HLOCAL(sddl.0.cast()));
+        sddl.to_string().unwrap()
+    }
+}
+
 #[test]
 fn pipe_dacl_grants_only_the_given_user_and_only_reading() {
     let helper = Helper::spawn(&Operation::Ping);
     let pipe = helper.open_raw();
+    let parts = OWNER_SECURITY_INFORMATION | DACL_SECURITY_INFORMATION;
     let sddl = unsafe {
         let mut descriptor = PSECURITY_DESCRIPTOR::default();
         GetSecurityInfo(
             HANDLE(pipe.as_raw_handle()),
             SE_KERNEL_OBJECT,
-            OWNER_SECURITY_INFORMATION | DACL_SECURITY_INFORMATION,
+            parts,
             None,
             None,
             None,
@@ -342,21 +361,24 @@ fn pipe_dacl_grants_only_the_given_user_and_only_reading() {
         .ok()
         .unwrap();
         let _free = Owned::new(HLOCAL(descriptor.0));
-        let mut sddl = PWSTR::null();
-        ConvertSecurityDescriptorToStringSecurityDescriptorW(
-            descriptor,
-            SDDL_REVISION_1,
-            OWNER_SECURITY_INFORMATION | DACL_SECURITY_INFORMATION,
-            &mut sddl,
-            None,
-        )
-        .unwrap();
-        let _free_string = Owned::new(HLOCAL(sddl.0.cast()));
-        sddl.to_string().unwrap()
+        to_sddl(descriptor, parts)
     };
     println!("pipe security descriptor: {sddl}");
     let sid = client::current_user_sid().unwrap();
-    assert!(sddl.ends_with(&format!("D:P(A;;FR;;;{sid})")), "{sddl}");
+    // SDDL names some accounts by alias, such as `LA` for the built-in Administrator.
+    let expected = unsafe {
+        let mut descriptor = PSECURITY_DESCRIPTOR::default();
+        ConvertStringSecurityDescriptorToSecurityDescriptorW(
+            &HSTRING::from(format!("D:P(A;;FR;;;{sid})")),
+            SDDL_REVISION_1,
+            &mut descriptor,
+            None,
+        )
+        .unwrap();
+        let _free = Owned::new(HLOCAL(descriptor.0));
+        to_sddl(descriptor, DACL_SECURITY_INFORMATION)
+    };
+    assert!(sddl.ends_with(&expected), "{sddl}");
 }
 
 #[test]

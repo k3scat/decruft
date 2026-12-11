@@ -965,9 +965,8 @@ fn show(value: &ValueData) -> String {
     };
     let data = match (value.kind, value.data.as_slice()) {
         (REG_SZ | REG_EXPAND_SZ, bytes) => {
-            let wide: Vec<u16> = bytes
-                .chunks_exact(2)
-                .map(|pair| u16::from_le_bytes([pair[0], pair[1]]))
+            let wide: Vec<u16> = (bytes.as_chunks::<2>().0.iter())
+                .map(|&pair| u16::from_le_bytes(pair))
                 .collect();
             format!(
                 "{:?}",

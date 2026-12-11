@@ -83,8 +83,8 @@ fn split(data: &[u8]) -> io::Result<(Vec<u16>, &[u8])> {
             "PATH holds an odd number of bytes, so it is not UTF-16 text; nothing was changed",
         ));
     }
-    let units: Vec<u16> = (data.chunks_exact(2))
-        .map(|pair| u16::from_le_bytes([pair[0], pair[1]]))
+    let units: Vec<u16> = (data.as_chunks::<2>().0.iter())
+        .map(|&pair| u16::from_le_bytes(pair))
         .take_while(|&unit| unit != 0)
         .collect();
     let rest = &data[units.len() * 2..];

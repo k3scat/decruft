@@ -154,8 +154,8 @@ fn read_head(path: &Path) -> Option<String> {
     // Unreal Engine 4 writes UTF-16.
     Some(match head.strip_prefix(&[0xFF, 0xFE]) {
         Some(wide) => String::from_utf16_lossy(
-            &(wide.chunks_exact(2))
-                .map(|pair| u16::from_le_bytes([pair[0], pair[1]]))
+            &(wide.as_chunks::<2>().0.iter())
+                .map(|&pair| u16::from_le_bytes(pair))
                 .collect::<Vec<_>>(),
         ),
         None => String::from_utf8_lossy(&head).into_owned(),

@@ -181,7 +181,10 @@ fn loaded_drivers() -> io::Result<HashSet<String>> {
                     .collect();
             }
             Err(error) if error.code() == ERROR_MORE_DATA.to_hresult() => {
-                entries.reserve(needed as usize / size_of::<ENUM_SERVICE_STATUS_PROCESSW>() + 1);
+                // `needed` covers only the entries that did not fit, and the first estimate can
+                // fall short, so the buffer grows from its current size.
+                let more = needed as usize / size_of::<ENUM_SERVICE_STATUS_PROCESSW>() + 1;
+                entries.reserve(entries.capacity() + more);
             }
             Err(error) => return Err(error.into()),
         }

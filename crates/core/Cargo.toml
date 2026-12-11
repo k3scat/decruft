@@ -1,0 +1,19 @@
+[package]
+name = "decruft-core"
+description = "Scanners and removal engine of Decruft, an audit-first Windows hygiene tool"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+time.workspace = true
+toml = { version = "1.2", default-features = false, features = ["std", "parse", "serde"] }
+
+[target."cfg(windows)".dependencies]
+windows = { version = "0.101.0", features = ["Win32_Security_Cryptography", "Win32_Foundation", "Win32_System_Com", "Win32_UI_Shell","Win32_Devices_DeviceAndDriverInstallation", "Win32_Devices_Properties", "Win32_System_Diagnostics_Debug", "Win32_System_SystemInformation", "Win32_System_ApplicationInstallationAndServicing", "Win32_System_TaskScheduler", "Win32_System_Ole", "Win32_System_Variant", "Win32_Storage_FileSystem", "Win32_System_Registry", "Win32_System_Services", "Win32_Security", "Win32_Security_Authorization", "Win32_Security_Authentication_Identity", "Win32_NetworkManagement_WindowsFirewall", "Win32_System_Threading", "Win32_UI_WindowsAndMessaging", "Win32_System_IO", "Wdk_Foundation", "Wdk_Storage_FileSystem", "Wdk_System_Registry", "UI_Notifications", "Data_Xml_Dom", "Win32_Globalization", "Win32_System_Time", "Win32_Security_WinTrust", "Win32_Security_Cryptography_Catalog", "Win32_Security_Cryptography_Sip", "Win32_System_Wmi", "Win32_System_Com_StructuredStorage"] }
+windows-registry = "0.101.0"

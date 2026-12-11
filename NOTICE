@@ -1,0 +1,8 @@
+Decruft
+Copyright (c) 2026 The Decruft contributors
+
+This product includes data derived from the LOLDrivers project
+(https://github.com/magicsword-io/LOLDrivers), licensed under the Apache License,
+Version 2.0 (see LICENSE-APACHE). crates/core/src/drivers/vulnerable/loldrivers.txt
+is generated from its dataset by tools/loldrivers.py, which keeps only hashes, names,
+categories, LOLDrivers ids and CVE numbers.

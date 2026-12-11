@@ -1,0 +1,42 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Decruft",
+  "identifier": "dev.decruft.app",
+  "build": {
+    "beforeDevCommand": "bun run dev",
+    "devUrl": "http://localhost:5173",
+    "beforeBuildCommand": "bun run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Decruft",
+        "width": 1000,
+        "height": 720,
+        "minWidth": 400,
+        "minHeight": 360
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; connect-src ipc: http://ipc.localhost; object-src 'none'; base-uri 'none'; form-action 'none'",
+      "freezePrototype": true
+    }
+  },
+  "bundle": {
+    "active": false,
+    "targets": ["msi"],
+    "publisher": "The Decruft contributors",
+    "copyright": "Copyright (c) 2026 The Decruft contributors",
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.ico"],
+    "windows": {
+      "webviewInstallMode": { "type": "skip" },
+      "wix": {
+        "upgradeCode": "82c9fa7e-a44f-536b-bcbf-907de6167d87",
+        "fragmentPaths": ["wix/notifications.wxs"],
+        "componentRefs": ["Notifications"]
+      }
+    }
+  }
+}

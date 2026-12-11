@@ -1,0 +1,244 @@
+# Junk locations reported by the `junk` scanner.
+#
+# Each [[rule]] has:
+#   id             lowercase letters, digits and `-`; findings use `junk.<id>`
+#   title          short name shown in the list
+#   description    what it is and what clearing it does; be honest about consequences
+#   category       system | user | browser | developer
+#   paths          folders, each starting with a placeholder and separated by `\`:
+#                  {temp} {local_app_data} {local_app_data_low} {roaming_app_data} {profile}
+#                  {users} {windows} {program_data} {program_files} {program_files_x86}
+#                  {documents} {desktop} {pictures} {downloads} {music} {videos}
+#                  `*` may stand for one whole folder name, e.g. a browser profile.
+#   files          optional; only files directly in the folder whose names match are counted
+#                  (one `*` allowed). Without it, everything below the folder is counted.
+#   min_age_hours  optional; files created or modified more recently are not counted
+#   recreated      optional; true if the owner silently rebuilds it when needed (severity info)
+#
+# Paths must not cover or contain a protected folder and must not overlap another rule;
+# `cargo test` checks both.
+
+[[rule]]
+id = "user-temp"
+title = "User temporary files"
+category = "user"
+paths = ['{temp}']
+min_age_hours = 168
+description = """
+Files programs left in your temporary folder. Files untouched for a week are no longer needed by
+the installer or program that wrote them; Windows Disk Cleanup uses the same age.
+"""
+
+[[rule]]
+id = "windows-temp"
+title = "System temporary files"
+category = "system"
+paths = ['{windows}\Temp', '{windows}\SystemTemp']
+min_age_hours = 168
+description = """
+Temporary files written by Windows services, drivers and installers running as the system. Files
+untouched for a week are no longer needed by the program that wrote them. Reading these folders
+needs administrator rights.
+"""
+
+[[rule]]
+id = "windows-update-downloads"
+title = "Windows Update download cache"
+category = "system"
+paths = ['{windows}\SoftwareDistribution\Download']
+min_age_hours = 168
+recreated = true
+description = """
+Update packages downloaded by Windows Update. Installed updates no longer need them; if an update
+still needs its files, Windows Update downloads them again. Clear it only while no update is
+installing or waiting for a restart.
+"""
+
+[[rule]]
+id = "delivery-optimization"
+title = "Delivery Optimization cache"
+category = "system"
+paths = ['{windows}\ServiceProfiles\NetworkService\AppData\Local\Microsoft\Windows\DeliveryOptimization\Cache']
+recreated = true
+description = """
+Copies of Windows and Store updates kept to share with other PCs. Windows limits and expires it on
+its own; clearing it only means those files are downloaded again when needed. Reading it needs
+administrator rights.
+"""
+
+[[rule]]
+id = "crash-dumps"
+title = "Application crash dumps"
+category = "user"
+paths = ['{local_app_data}\CrashDumps']
+description = """
+Memory dumps written when programs crashed. They are only useful to diagnose those crashes;
+clearing them loses that information.
+"""
+
+[[rule]]
+id = "error-reports"
+title = "Windows Error Reporting files"
+category = "system"
+paths = [
+    '{program_data}\Microsoft\Windows\WER\ReportArchive',
+    '{program_data}\Microsoft\Windows\WER\ReportQueue',
+    '{local_app_data}\Microsoft\Windows\WER\ReportArchive',
+    '{local_app_data}\Microsoft\Windows\WER\ReportQueue',
+]
+description = """
+Problem reports Windows has sent to Microsoft (archive) or is waiting to send (queue). Clearing
+them removes them from the problem report history and drops reports not sent yet.
+"""
+
+[[rule]]
+id = "thumbnail-cache"
+title = "Thumbnail and icon cache"
+category = "user"
+paths = ['{local_app_data}\Microsoft\Windows\Explorer']
+files = ['thumbcache_*.db', 'iconcache_*.db']
+recreated = true
+description = """
+Thumbnails and icons cached by File Explorer. Explorer rebuilds them as folders are viewed, so
+picture folders open more slowly the first time. Explorer keeps these files open; they can only be
+removed while it is not running.
+"""
+
+[[rule]]
+id = "directx-shader-cache"
+title = "DirectX shader cache"
+category = "system"
+paths = ['{local_app_data}\D3DSCache']
+recreated = true
+description = """
+Graphics shaders compiled by DirectX. Games and apps compile them again when needed, which can
+cause stutter or slower loading the first time afterwards.
+"""
+
+[[rule]]
+id = "amd-shader-cache"
+title = "AMD graphics driver shader cache"
+category = "system"
+paths = [
+    '{local_app_data}\AMD\DxCache',
+    '{local_app_data}\AMD\DxcCache',
+    '{local_app_data}\AMD\VkCache',
+    '{local_app_data}\AMD\OglCache',
+    '{local_app_data}\AMD\DX9Cache',
+]
+recreated = true
+description = """
+Shaders compiled by the AMD graphics driver for DirectX, Vulkan and OpenGL. Games compile them
+again when needed, which can cause stutter or slower loading the first time afterwards. This is
+what "Reset Shader Cache" in AMD Software clears.
+"""
+
+[[rule]]
+id = "chrome-cache"
+title = "Google Chrome cache"
+category = "browser"
+paths = [
+    '{local_app_data}\Google\Chrome\User Data\*\Cache',
+    '{local_app_data}\Google\Chrome\User Data\*\Code Cache',
+    '{local_app_data}\Google\Chrome\User Data\*\GPUCache',
+]
+recreated = true
+description = """
+Web content, compiled scripts and graphics cached by Chrome. Pages load more slowly until the cache
+refills. Cookies, history, passwords and site data are kept elsewhere and are not
+included. Close Chrome first; files in use cannot be removed.
+"""
+
+[[rule]]
+id = "edge-cache"
+title = "Microsoft Edge cache"
+category = "browser"
+paths = [
+    '{local_app_data}\Microsoft\Edge\User Data\*\Cache',
+    '{local_app_data}\Microsoft\Edge\User Data\*\Code Cache',
+    '{local_app_data}\Microsoft\Edge\User Data\*\GPUCache',
+]
+recreated = true
+description = """
+Web content, compiled scripts and graphics cached by Edge. Pages load more slowly until the cache
+refills. Cookies, history, passwords and site data are kept elsewhere and are not
+included. Close Edge first; files in use cannot be removed.
+"""
+
+[[rule]]
+id = "firefox-cache"
+title = "Mozilla Firefox cache"
+category = "browser"
+paths = [
+    '{local_app_data}\Mozilla\Firefox\Profiles\*\cache2',
+    '{local_app_data}\Mozilla\Firefox\Profiles\*\startupCache',
+]
+recreated = true
+description = """
+Web content and startup data cached by a Firefox profile. Pages load more slowly until the cache
+refills. Cookies, history, passwords and sessions live in the roaming profile and are not included.
+Close Firefox first.
+"""
+
+[[rule]]
+id = "uv-cache"
+title = "uv package cache"
+category = "developer"
+paths = ['{local_app_data}\uv\cache']
+description = """
+Python packages, builds and temporary environments cached by uv; `uv cache clean` clears the same
+folder. uv downloads and builds them again when needed. Environments created by uv hard-link files
+from this cache, so less space may be freed than shown.
+"""
+
+[[rule]]
+id = "pip-cache"
+title = "pip package cache"
+category = "developer"
+paths = ['{local_app_data}\pip\cache']
+description = """
+Python packages and wheels cached by pip; `pip cache purge` clears the same files. pip downloads
+or builds them again when needed.
+"""
+
+[[rule]]
+id = "npm-cache"
+title = "npm cache"
+category = "developer"
+paths = ['{local_app_data}\npm-cache']
+description = """
+Packages cached by npm, its logs, and packages fetched by npx. npm and npx download them again
+when needed; offline installs fail until they have.
+"""
+
+[[rule]]
+id = "cargo-registry"
+title = "Cargo registry cache"
+category = "developer"
+paths = ['{profile}\.cargo\registry\cache', '{profile}\.cargo\registry\src']
+description = """
+Downloaded crate archives (cache) and their unpacked sources (src). Cargo downloads and unpacks
+them again on the next build that needs them; offline builds fail until it has.
+"""
+
+[[rule]]
+id = "bun-cache"
+title = "Bun package cache"
+category = "developer"
+paths = ['{profile}\.bun\install\cache']
+description = """
+Packages cached by Bun; `bun pm cache rm` clears the same folder. Bun downloads them again when
+needed. Projects installed by Bun may hard-link files from this cache, so less space may be freed
+than shown.
+"""
+
+[[rule]]
+id = "nuget-cache"
+title = "NuGet package cache"
+category = "developer"
+paths = ['{profile}\.nuget\packages', '{local_app_data}\NuGet\v3-cache']
+description = """
+The NuGet global packages folder and HTTP cache; `dotnet nuget locals all --clear` clears these.
+Restore downloads packages again; until a project is restored, builds and IDEs report missing
+packages, and offline restores fail.
+"""

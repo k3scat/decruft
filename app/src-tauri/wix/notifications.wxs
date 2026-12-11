@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the scheduled check's notification needs from the installer (bundle.windows.wix in
+     tauri.conf.json). Tauri's template already sets System.AppUserModel.ID on the Start menu
+     shortcut, without which Windows shows no notification. For an app without a package or COM
+     activator, Windows keeps a notification in the notification centre only when that shortcut
+     also names a ToastActivatorCLSID, and a click then works only by protocol activation. -->
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Fragment>
+    <DirectoryRef Id="INSTALLDIR">
+      <!-- decruft: URIs start the app on Changes. The URI is never passed on. -->
+      <Component Id="Notifications" Guid="*" Win64="yes">
+        <RegistryKey Root="HKLM" Key="Software\Classes\decruft">
+          <RegistryValue Type="string" Value="URL:Decruft" KeyPath="yes" />
+          <RegistryValue Type="string" Name="URL Protocol" Value="" />
+          <RegistryValue Type="string" Key="DefaultIcon" Value="&quot;[INSTALLDIR]decruft-app.exe&quot;,0" />
+          <RegistryValue Type="string" Key="shell\open\command" Value="&quot;[INSTALLDIR]decruft-app.exe&quot; --changes" />
+        </RegistryKey>
+      </Component>
+    </DirectoryRef>
+    <!-- A stub CLSID on Tauri's own shortcut: no COM server is registered for it. WiX 3 has no
+         element to add a property to a shortcut defined elsewhere, so the row is added to the
+         standard table, declared with its standard columns. -->
+    <CustomTable Id="MsiShortcutProperty">
+      <Column Id="MsiShortcutProperty" PrimaryKey="yes" Type="string" Width="72" Category="Identifier" />
+      <Column Id="Shortcut_" Type="string" Width="72" Category="Identifier" KeyTable="Shortcut" KeyColumn="1" />
+      <Column Id="PropertyKey" Type="string" Width="0" Category="Formatted" />
+      <Column Id="PropVariantValue" Type="string" Width="0" Category="Formatted" />
+      <Row>
+        <Data Column="MsiShortcutProperty">ToastActivatorClsid</Data>
+        <Data Column="Shortcut_">ApplicationStartMenuShortcut</Data>
+        <Data Column="PropertyKey">System.AppUserModel.ToastActivatorCLSID</Data>
+        <Data Column="PropVariantValue">{48DEC2D2-1D45-476B-8877-909AC0555A3F}</Data>
+      </Row>
+    </CustomTable>
+  </Fragment>
+</Wix>

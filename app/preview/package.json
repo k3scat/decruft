@@ -1,0 +1,10 @@
+{
+  "name": "decruft-preview",
+  "private": true,
+  "license": "MIT OR Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "fixtures": "bun fixtures.ts",
+    "shoot": "bun shoot.ts"
+  }
+}

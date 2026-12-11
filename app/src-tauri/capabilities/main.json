@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "main",
+  "description": "The main window may list the modules, run a scan, plan and apply the removal of a reported subject or of several of one module, list and undo past removals, including those made with administrator rights, ignore a reported finding or stop ignoring one, save, show and compare with the baseline, show, schedule and remove the scheduled check of the baseline, learn whether it was opened, or asked by a later launch, to show the changes, and read the app version, and nothing else.",
+  "windows": ["main"],
+  "permissions": ["allow-scan", "allow-modules", "allow-plan", "allow-apply", "allow-plan-many", "allow-apply-many", "allow-history", "allow-history-elevated", "allow-undo", "allow-ignore-add", "allow-ignore-remove", "allow-baseline-show", "allow-baseline-save", "allow-diff", "allow-schedule-show", "allow-schedule-set", "allow-open-changes", "core:event:allow-listen", "core:event:allow-unlisten", "core:app:allow-version"]
+}

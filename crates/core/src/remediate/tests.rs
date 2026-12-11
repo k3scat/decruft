@@ -1667,8 +1667,8 @@ mod registry_tests {
     }
 
     fn text_of(value: &ValueData) -> String {
-        let wide: Vec<u16> = (value.data.chunks_exact(2))
-            .map(|pair| u16::from_le_bytes([pair[0], pair[1]]))
+        let wide: Vec<u16> = (value.data.as_chunks::<2>().0.iter())
+            .map(|&pair| u16::from_le_bytes(pair))
             .collect();
         String::from_utf16(&wide)
             .unwrap()

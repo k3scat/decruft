@@ -484,6 +484,7 @@ mod tests {
     struct TestFolder {
         folder: ITaskFolder,
         path: String,
+        // Declared last: COM is released after the folder.
         scheduler: Scheduler,
     }
 
@@ -507,9 +508,11 @@ mod tests {
             .unwrap()
             .as_nanos();
         let path = format!(r"\DecruftTest\{}-{nanos}", std::process::id());
-        let root = scheduler.folder(r"\").unwrap();
-        let folder =
-            unsafe { root.CreateFolder(&BSTR::from(path.as_str()), &VARIANT::default()) }.unwrap();
+        let folder = unsafe {
+            (scheduler.folder(r"\").unwrap())
+                .CreateFolder(&BSTR::from(path.as_str()), &VARIANT::default())
+        }
+        .unwrap();
         let test = TestFolder {
             folder,
             path,

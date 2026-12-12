@@ -13,9 +13,9 @@ separate helper started for that one operation behind its own UAC prompt.
 
 ## Status
 
-Decruft is early, pre-release software. There are no releases yet: build it from source, and
-expect the binaries and installer you build to be unsigned. The elevated removal paths have been
-verified on the author's machine and in Windows Sandbox, but not on a broad range of machines.
+Decruft is early, pre-release software. There are no releases yet: build it from source. Neither
+releases nor what you build are code-signed. The elevated removal paths have been verified on the
+author's machine and in Windows Sandbox, but not on a broad range of machines.
 Read a plan before you confirm it, and try removals on a machine you can restore.
 
 ## What it scans
@@ -33,7 +33,15 @@ The criteria of every rule are in [docs/scanners.md](docs/scanners.md).
 
 ## Install and build
 
-You need 64-bit Windows with:
+Releases are published on the [releases page](https://github.com/k3scat/decruft/releases); the
+newest installer is always at
+[`releases/latest/download/decruft_windows_x64.msi`](https://github.com/k3scat/decruft/releases/latest/download/decruft_windows_x64.msi),
+and `decruft_windows_x64.zip` holds only the command line and the helper. They are not
+code-signed, so SmartScreen warns before running them ("Windows protected your PC"). Check the
+download against `checksums.txt` and its build provenance first, as
+[docs/releasing.md](docs/releasing.md#verifying-a-download) shows.
+
+To build from source, you need 64-bit Windows with:
 
 - the Rust MSVC toolchain (`x86_64-pc-windows-msvc`, 1.92 or newer, from rustup) and the Visual
   Studio Build Tools with the C++ workload
@@ -114,6 +122,9 @@ The frontend must be built first because the workspace includes the app. On Linu
 `cargo test -p decruft-core` runs the portable tests. The tests never elevate; some read real
 machine state, and everything that only happens elevated is checked by hand following
 [docs/elevated-test-plan.md](docs/elevated-test-plan.md).
+
+How versions are bumped, tagged and released, and how to dry-run the release pipeline:
+[docs/releasing.md](docs/releasing.md).
 
 New scanners and rules report only. A rule becomes removable only when the removal is derived
 from a fresh scan, and every rule must be classified in `removability_cases` in

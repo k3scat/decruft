@@ -13,7 +13,7 @@ separate helper started for that one operation behind its own UAC prompt.
 
 ## Status
 
-Decruft is early, pre-release software. There are no releases yet: build it from source. Neither
+Decruft is early software (0.x): behaviour and output may change between releases. Neither
 releases nor what you build are code-signed. The elevated removal paths have been verified on the
 author's machine and in Windows Sandbox, but not on a broad range of machines.
 Read a plan before you confirm it, and try removals on a machine you can restore.

@@ -10,8 +10,8 @@ Include what an attacker needs (which account and integrity level, and what they
 write), the steps to reproduce, and what happens. Test only on machines you own, preferably a
 disposable virtual machine. Never test on a machine in use.
 
-Decruft is pre-release. Fixes go to the main branch only; there are no released versions to
-patch.
+Decruft is early (0.x). Only the latest release is supported: fixes ship in a new release, not as
+patches to older ones.
 
 ## Scope
 
